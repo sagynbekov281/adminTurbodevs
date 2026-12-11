@@ -8,6 +8,6 @@ export default function Settings({ notify }) {
   if (!data) return <p className="mut">Загрузка…</p>;
   const save = async e => { e.preventDefault(); setBusy(true); try { await api('settings', 'PUT', data); notify('Сохранено ✔'); } catch (x) { notify(x.message, true); } setBusy(false); };
   return <form className="card" onSubmit={save}><b>Тексты и контакты сайта</b><LangTabs lang={lang} setLang={setLang} />
-    {SETTINGS.map(d => <Field key={d.k} def={d} lang={lang} value={data[d.k]} notify={notify} onChange={v => setData(s => ({ ...s, [d.k]: v }))} />)}
+    <div className="settings-fields">{SETTINGS.map(d => <Field key={d.k} def={d} lang={lang} value={data[d.k]} notify={notify} onChange={v => setData(s => ({ ...s, [d.k]: v }))} />)}</div>
     <div className="acts sticky-save"><button className="pri" disabled={busy}>Сохранить</button></div></form>;
 }

@@ -6,17 +6,12 @@ const asObj = v => (v && typeof v === 'object' ? v : { ru: v || '' });
 export const plainText = v => (typeof v === 'string' ? v : v?.ru || '');
 
 export function LangTabs({ lang, setLang }) {
-  if (LANGS.length < 2) return null;   // one language = no tabs
   return <div className="langs" role="tablist">{LANGS.map(l => <button type="button" key={l} className={'sm ' + (l === lang ? 'on' : '')} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>;
 }
 
 export function Field({ def, value, onChange, lang, notify }) {
   const [busy, setBusy] = useState(false);
-  const { k, l, type } = def;
-  if ((type === 'text' || type === 'area') && LANGS.length < 2) {   // single language: store a plain string
-    const v = plainText(value), set = e => onChange(e.target.value);
-    return <label>{l}{type === 'area' ? <textarea rows="4" value={v} onChange={set} /> : <input value={v} onChange={set} />}</label>;
-  }
+  const { l, type } = def;
   if (type === 'text' || type === 'area') {
     const o = asObj(value), set = e => onChange({ ...o, [lang]: e.target.value });
     return <label>{l} <small>({lang.toUpperCase()}{lang !== 'ru' && !o[lang] ? ' — пусто, покажется русский' : ''})</small>
@@ -32,6 +27,19 @@ export function Field({ def, value, onChange, lang, notify }) {
     return <label>{l}{value && <img className="thumb big" src={value} alt="" />}
       <input value={value || ''} onChange={e => onChange(e.target.value)} placeholder="https://… или загрузите файл" />
       <input type="file" accept="image/*" onChange={up} disabled={busy} /><small>{busy ? 'Загрузка…' : 'Фото сжимается автоматически'}</small></label>;
+  }
+  if (type === 'gallery') {   // several pictures, stored as one URL per line
+    const urls = String(value || '').split('\n').map(s => s.trim()).filter(Boolean), set = a => onChange(a.join('\n'));
+    const up = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      setBusy(true);
+      try { const out = []; for (const f of files) out.push(await uploadImage(f)); set([...urls, ...out]); notify('Фото загружены — нажмите «Сохранить»'); } catch (err) { notify(err.message, true); }
+      setBusy(false); e.target.value = '';
+    };
+    const left = i => { const a = [...urls];[a[i - 1], a[i]] = [a[i], a[i - 1]]; set(a); };
+    return <div className="lbl">{l}
+      {urls.length > 0 && <div className="gal">{urls.map((u, i) => <div className="gal-i" key={u + i}><img className="thumb" src={u} alt="" /><div><button type="button" className="sm" disabled={!i} onClick={() => left(i)}>←</button><button type="button" className="sm del" onClick={() => set(urls.filter((_, j) => j !== i))}>✕</button></div></div>)}</div>}
+      <input type="file" accept="image/*" multiple onChange={up} disabled={busy} /><small>{busy ? 'Загрузка…' : 'Можно выбрать сразу несколько фото. Стрелка ← двигает фото раньше.'}</small></div>;
   }
   return <label>{l}{type === 'plainarea' ? <textarea rows="3" value={value || ''} onChange={e => onChange(e.target.value)} /> : <input value={value || ''} onChange={e => onChange(e.target.value)} />}</label>;
 }
