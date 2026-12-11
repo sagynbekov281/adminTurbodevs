@@ -6,12 +6,17 @@ const asObj = v => (v && typeof v === 'object' ? v : { ru: v || '' });
 export const plainText = v => (typeof v === 'string' ? v : v?.ru || '');
 
 export function LangTabs({ lang, setLang }) {
+  if (LANGS.length < 2) return null;   // one language = no tabs
   return <div className="langs" role="tablist">{LANGS.map(l => <button type="button" key={l} className={'sm ' + (l === lang ? 'on' : '')} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>;
 }
 
 export function Field({ def, value, onChange, lang, notify }) {
   const [busy, setBusy] = useState(false);
   const { k, l, type } = def;
+  if ((type === 'text' || type === 'area') && LANGS.length < 2) {   // single language: store a plain string
+    const v = plainText(value), set = e => onChange(e.target.value);
+    return <label>{l}{type === 'area' ? <textarea rows="4" value={v} onChange={set} /> : <input value={v} onChange={set} />}</label>;
+  }
   if (type === 'text' || type === 'area') {
     const o = asObj(value), set = e => onChange({ ...o, [lang]: e.target.value });
     return <label>{l} <small>({lang.toUpperCase()}{lang !== 'ru' && !o[lang] ? ' — пусто, покажется русский' : ''})</small>

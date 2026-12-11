@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-export default function Leads({ notify, onCount }) {
+export default function Leads({ notify, onCount, confirmAction }) {
   const [items, setItems] = useState(null), [filt, setFilt] = useState('new'), [q, setQ] = useState('');
   const load = () => api('leads').then(l => { setItems(l); onCount(l.filter(x => x.status === 'new').length); }).catch(e => notify(e.message, true));
   useEffect(() => { load(); }, []);   // eslint-disable-line
-  const toggle = async l => { await api('leads/' + l._id, 'PUT', { status: l.status === 'new' ? 'done' : 'new' }); load(); };
-  const del = async l => { if (confirm('Удалить заявку?')) { await api('leads/' + l._id, 'DELETE'); load(); } };
+  const toggle = async l => {
+    try { await api('leads/' + l._id, 'PUT', { status: l.status === 'new' ? 'done' : 'new' }); load(); } catch (e) { notify(e.message, true); }
+  };
+  const del = async l => {
+    const approved = await confirmAction({ title: 'Удалить заявку?', message: 'Заявка будет удалена без возможности восстановления.', confirmLabel: 'Да, удалить' });
+    if (!approved) return;
+    try { await api('leads/' + l._id, 'DELETE'); load(); } catch (e) { notify(e.message, true); }
+  };
   const csv = () => {
     const c = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
     const rows = [['Дата', 'Имя', 'Контакт', 'Тариф', 'Сообщение', 'Статус'], ...items.map(l => [new Date(l.createdAt).toLocaleString('ru'), l.name, l.contact, l.plan, l.message, l.status])];

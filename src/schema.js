@@ -1,5 +1,5 @@
 // Field types: text/area = translated per language (RU/KY/EN); plain = same for all languages; image = URL or upload
-export const LANGS = ['ru', 'ky', 'en'];
+export const LANGS = ['ru'];   // admin is Russian only now; add 'ky', 'en' here to bring the language tabs back
 export const TABS = { leads: 'Заявки', settings: 'Тексты и контакты', service: 'Услуги', stat: 'О нас: цифры', why: 'Почему мы', callout: 'Почему мы: плашки', stage: 'Этапы', tool: 'Инструменты', plan: 'Тарифы', project: 'Проекты', partner: 'Партнёры', review: 'Отзывы', faq: 'FAQ' };
 const f = (k, l, type = 'text') => ({ k, l, type });
 export const FIELDS = {

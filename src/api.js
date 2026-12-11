@@ -8,9 +8,15 @@ let onUnauthorized = () => {};
 export const setUnauthorizedHandler = fn => { onUnauthorized = fn; };
 
 export async function api(path, method = 'GET', body) {
-  const r = await fetch(`${API}/api/admin/${path}`, {
-    method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: body && JSON.stringify(body)
-  });
+  let r;
+  try {
+    r = await fetch(`${API}/api/admin/${path}`, {
+      method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: body && JSON.stringify(body)
+    });
+  } catch (e) {
+    if (e instanceof TypeError) throw new Error(`Не удалось подключиться к серверу API (${API}). Проверьте адрес, доступность backend и настройки CORS.`);
+    throw e;
+  }
   if (r.status === 401 && path !== 'login') { onUnauthorized(); throw new Error('auth'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'Ошибка');

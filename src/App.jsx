@@ -1,40 +1,74 @@
-import { useEffect, useState } from 'react';
-import { api } from './api.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { auth, setUnauthorizedHandler } from './api.js';
 import { TABS } from './schema.js';
 import Login from './pages/Login.jsx';
-import Items from './pages/Items.jsx';
 import Leads from './pages/Leads.jsx';
 import Settings from './pages/Settings.jsx';
-import './styles.css';
+import Items from './pages/Items.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
 
 export default function App() {
-  const [ok, setOk] = useState(null), [tab, setTab] = useState('leads'), [cnt, setCnt] = useState(0), [toast, setToast] = useState(null), [open, setOpen] = useState(false);
-  const notify = (text, bad) => { setToast({ text, bad }); clearTimeout(notify.t); notify.t = setTimeout(() => setToast(null), 3500); };
-  // already logged in? any protected request answers that
-  useEffect(() => { api('leads').then(l => { setCnt(l.filter(x => x.status === 'new').length); setOk(true); }).catch(() => setOk(false)); }, []);
-  // menu: lock page scroll while open, close on Esc
+  const [authed, setAuthed] = useState(!!auth.token);
+  const [tab, setTab] = useState('leads');
+  const [msg, setMsg] = useState(null);
+  const [newCount, setNew] = useState(0);
+  const [navOpen, setNavOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const confirmationResolver = useRef(null);
+
+  const notify = (text, bad) => { setMsg({ text, bad }); setTimeout(() => setMsg(null), 3500); };
+  const confirmAction = options => new Promise(resolve => {
+    confirmationResolver.current?.(false);
+    confirmationResolver.current = resolve;
+    setConfirmation(options);
+  });
+  const resolveConfirmation = useCallback(answer => {
+    confirmationResolver.current?.(answer);
+    confirmationResolver.current = null;
+    setConfirmation(null);
+  }, []);
+
+  useEffect(() => { setUnauthorizedHandler(() => { auth.clear(); setAuthed(false); }); }, []);
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    const esc = e => e.key === 'Escape' && setOpen(false);
-    addEventListener('keydown', esc);
-    return () => { removeEventListener('keydown', esc); document.body.style.overflow = ''; };
-  }, [open]);
-  if (ok === null) return <p className="mut" style={{ padding: 16 }}>Загрузка…</p>;
-  if (!ok) return <Login onDone={() => setOk(true)} />;
-  const go = k => { setTab(k); setOpen(false); scrollTo(0, 0); };
-  return <div className="app">
-    <header className="top">
-      <b>{TABS[tab]}</b>
-      <button className="burger" aria-label="Открыть меню" aria-expanded={open} onClick={() => setOpen(true)}>☰{cnt > 0 && <span className="badge">{cnt}</span>}</button>
+    if (!navOpen) return undefined;
+    const closeOnEscape = e => { if (e.key === 'Escape') setNavOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [navOpen]);
+
+  if (!authed) return <Login onDone={() => setAuthed(true)} />;
+
+  return <div className="admin-layout">
+    <header className="mobile-header">
+      <b>TURBO DEVS · админка</b>
+      <button className="nav-toggle" aria-label="Открыть разделы" aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>⋮</button>
     </header>
-    <div className={'scrim' + (open ? ' on' : '')} onClick={() => setOpen(false)} />
-    <nav className={'nav' + (open ? ' open' : '')} aria-label="Разделы">
-      <button className="x" aria-label="Закрыть меню" onClick={() => setOpen(false)}>✕</button>
-      {Object.entries(TABS).map(([k, t]) => <button key={k} className={'tab' + (k === tab ? ' on' : '')} onClick={() => go(k)}>{t}{k === 'leads' && cnt > 0 && <span className="badge">{cnt}</span>}</button>)}
-    </nav>
-    <main>
-      {tab === 'leads' ? <Leads notify={notify} onCount={setCnt} /> : tab === 'settings' ? <Settings notify={notify} /> : <Items kind={tab} notify={notify} />}
-    </main>
-    {toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role="status">{toast.text}</div>}
+    <div className="admin-body">
+      <aside className={'sidebar' + (navOpen ? ' open' : '')} aria-label="Разделы админки">
+        <div className="sidebar-brand"><b>TURBO DEVS</b><small>Панель управления</small></div>
+        <nav className="sidebar-nav">
+          {Object.entries(TABS).map(([key, title]) => <button
+            type="button"
+            key={key}
+            className={key === tab ? 'active' : ''}
+            aria-current={key === tab ? 'page' : undefined}
+            onClick={() => { setTab(key); setNavOpen(false); }}
+          >
+            <span>{title}</span>
+            {key === 'leads' && newCount > 0 && <span className="badge">{newCount}</span>}
+          </button>)}
+        </nav>
+      </aside>
+      {navOpen && <button className="nav-backdrop" aria-label="Закрыть меню разделов" onClick={() => setNavOpen(false)} />}
+      <main className="admin-main">
+        {msg && <div role="status" className={'card notice' + (msg.bad ? ' bad' : '')}>{msg.text}</div>}
+        {tab === 'leads'
+          ? <Leads notify={notify} onCount={setNew} confirmAction={confirmAction} />
+          : tab === 'settings'
+            ? <Settings notify={notify} />
+            : <Items key={tab} kind={tab} notify={notify} confirmAction={confirmAction} />}
+      </main>
+    </div>
+    <ConfirmDialog confirmation={confirmation} onResolve={resolveConfirmation} />
   </div>;
 }
