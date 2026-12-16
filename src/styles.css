@@ -105,15 +105,16 @@ details.card[open] summary{margin-bottom:10px}
 .items-list{min-width:0;display:grid;gap:14px;align-content:start}
 .items-layout.editing .items-list{grid-area:list}
 .item-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
-.item-off{opacity:.62}
+.item-off .item-content{opacity:.62}
 .item-content{min-width:0;display:grid;gap:8px}
 .item-heading{display:flex;align-items:center;gap:10px;min-width:0}
 .item-title{min-width:0;display:grid;gap:3px}
 .item-title b,.item-description{overflow-wrap:anywhere}
 .item-menu{position:relative;flex:none}
+.item-menu[open]{z-index:8}
 .item-menu summary{width:36px;height:36px;display:grid;place-items:center;cursor:pointer;list-style:none;border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-size:21px;line-height:1}
 .item-menu summary::-webkit-details-marker{display:none}
-.item-menu-panel{position:absolute;z-index:4;right:0;top:calc(100% + 5px);width:min(220px,calc(100vw - 32px));display:grid;gap:4px;padding:6px;border:1px solid var(--bd);border-radius:10px;background:var(--card);box-shadow:0 12px 30px #0008}
+.item-menu-panel{position:absolute;z-index:4;right:0;top:calc(100% + 5px);width:min(220px,calc(100vw - 32px));display:grid;gap:4px;padding:6px;border:1px solid var(--bd);border-radius:10px;background:#0e1730;box-shadow:0 12px 30px #0008}
 .item-menu-panel button{text-align:left;background:transparent;border-color:transparent}
 .item-menu-panel button:hover:not(:disabled){background:#ffffff0b}
 .item-editor{display:grid;gap:12px;min-width:0}
