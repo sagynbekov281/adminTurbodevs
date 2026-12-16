@@ -1,9 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 export default function Leads({ notify, onCount, confirmAction }) {
   const [items, setItems] = useState(null), [filt, setFilt] = useState('new'), [q, setQ] = useState('');
-  const load = () => api('leads').then(l => { setItems(l); onCount(l.filter(x => x.status === 'new').length); }).catch(e => notify(e.message, true));
-  useEffect(() => { load(); }, []);   // eslint-disable-line
+  const loadRef = useRef(() => {});
+  const loading = useRef(false), lastLoadFailed = useRef(false);
+  const load = async (quiet = false) => {
+    if (loading.current) return;
+    loading.current = true;
+    try {
+      const leads = await api('leads');
+      setItems(leads);
+      onCount(leads.filter(x => x.status === 'new').length);
+      lastLoadFailed.current = false;
+    } catch (e) {
+      if (!quiet || !lastLoadFailed.current) notify(e.message, true);
+      lastLoadFailed.current = true;
+    } finally {
+      loading.current = false;
+    }
+  };
+  loadRef.current = load;
+  useEffect(() => {
+    loadRef.current();
+    const timer = window.setInterval(() => {
+      if (!document.hidden) loadRef.current(true);
+    }, 2000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, []);   // eslint-disable-line
   const toggle = async l => {
     try { await api('leads/' + l._id, 'PUT', { status: l.status === 'new' ? 'done' : 'new' }); load(); } catch (e) { notify(e.message, true); }
   };
