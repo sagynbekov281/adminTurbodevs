@@ -3,9 +3,9 @@ export const LANGS = ['ru'];   // admin is Russian only now; add 'ky', 'en' here
 export const TABS = { leads: 'Заявки', settings: 'Тексты и контакты', service: 'Услуги', stat: 'О нас: цифры', why: 'Почему мы', callout: 'Почему мы: плашки', stage: 'Этапы', tool: 'Инструменты', plan: 'Тарифы', project: 'Проекты', partner: 'Партнёры', review: 'Отзывы', faq: 'FAQ' };
 const f = (k, l, type = 'text') => ({ k, l, type });
 export const FIELDS = {
-  service: [f('title', 'Название'), f('text', 'Описание', 'area'), f('icon', 'Иконка: mobile, page, building, cart, support, seo (или эмодзи)', 'plain'), f('features', 'Что входит (каждый пункт с новой строки; видно на странице «Услуги»)', 'area')],
+  service: [f('title', 'Название'), f('text', 'Описание', 'area'), f('icon', 'React Icons: mobile, page, store, headset, seo, automation, register, download, windows, surveillance, access, equipment', 'plain'), f('image', 'Фото услуги', 'image'), f('features', 'Что входит (каждый пункт с новой строки; видно на странице «Услуги»)', 'area')],
   stat: [f('value', 'Число / значение'), f('label', 'Подпись')],
-  why: [f('title', 'Заголовок'), f('text', 'Описание', 'area'), f('icon', 'Иконка: chat, design, code, shield', 'plain')],
+  why: [f('title', 'Заголовок'), f('text', 'Описание', 'area'), f('icon', 'Иконка: chat, design, code, shield, check, building2', 'plain')],
   callout: [f('title', 'Заголовок'), f('text', 'Описание', 'area')],
   stage: [f('title', 'Название этапа'), f('text', 'Краткое описание', 'area'), f('you', 'Что делаете вы (клиент)', 'area'), f('we', 'Что делаем мы', 'area')],
   tool: [f('name', 'Название', 'plain'), f('logo', 'Логотип', 'image')],
