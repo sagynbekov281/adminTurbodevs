@@ -40,12 +40,12 @@ export default function App() {
 
   return <div className="admin-layout">
     <header className="mobile-header">
-      <b>TURBO DEVS · админка</b>
+      <b>ИП Аманбаев · админка</b>
       <button className="nav-toggle" aria-label="Открыть разделы" aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>⋮</button>
     </header>
     <div className="admin-body">
       <aside className={'sidebar' + (navOpen ? ' open' : '')} aria-label="Разделы админки">
-        <div className="sidebar-brand"><b>TURBO DEVS</b><small>Панель управления</small></div>
+        <div className="sidebar-brand"><b>ИП Аманбаев</b><small>Панель управления</small></div>
         <nav className="sidebar-nav">
           {Object.entries(TABS).map(([key, title]) => <button
             type="button"
