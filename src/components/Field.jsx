@@ -6,7 +6,8 @@ const asObj = v => (v && typeof v === 'object' ? v : { ru: v || '' });
 export const plainText = v => (typeof v === 'string' ? v : v?.ru || '');
 
 export function LangTabs({ lang, setLang }) {
-  return <div className="langs" role="tablist">{LANGS.map(l => <button type="button" key={l} className={'sm ' + (l === lang ? 'on' : '')} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>;
+  const labels = { ru: 'Русский', ky: 'Кыргызча', en: 'English' };
+  return <div className="langs" role="tablist" aria-label="Язык редактирования">{LANGS.map(l => <button type="button" role="tab" aria-selected={l === lang} key={l} className={'sm ' + (l === lang ? 'on' : '')} onClick={() => setLang(l)}>{labels[l] || l.toUpperCase()}</button>)}</div>;
 }
 
 export function Field({ def, value, onChange, lang, notify }) {
